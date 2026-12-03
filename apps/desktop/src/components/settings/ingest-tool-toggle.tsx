@@ -1,10 +1,7 @@
-import { toast } from "@deadlock-mods/ui/components/sonner";
-import { useMutation } from "@tanstack/react-query";
-import { invoke } from "@tauri-apps/api/core";
 import { useTranslation } from "react-i18next";
 import { useThemeOverride } from "@/components/providers/theme-overrides";
 import { SettingToggleRow } from "@/components/settings/setting-row";
-import logger from "@/lib/logger";
+import { useIngestToolToggle } from "@/hooks/use-ingest-tool-toggle";
 import { usePersistedStore } from "@/lib/store";
 
 export const IngestToolToggle = () => {
@@ -12,24 +9,8 @@ export const IngestToolToggle = () => {
   const ingestToolEnabled = usePersistedStore(
     (state) => state.ingestToolEnabled,
   );
-  const setIngestToolEnabled = usePersistedStore(
-    (state) => state.setIngestToolEnabled,
-  );
   const SettingsIngestExtra = useThemeOverride("settingsIngestExtra");
-
-  const toggleMutation = useMutation({
-    mutationFn: (enabled: boolean) =>
-      invoke<void>(enabled ? "start_cache_watcher" : "stop_cache_watcher"),
-    meta: { skipGlobalErrorHandler: true },
-    onSuccess: (_, enabled) => setIngestToolEnabled(enabled),
-    onError: (error, enabled) => {
-      logger
-        .withMetadata({ enabled })
-        .withError(error)
-        .error("Failed to update cache watcher");
-      toast.error(t("settings.ingestTool.syncFailed"));
-    },
-  });
+  const toggleMutation = useIngestToolToggle();
 
   return (
     <SettingToggleRow

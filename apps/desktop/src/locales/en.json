@@ -5217,7 +5217,8 @@
     },
     "enable": {
       "title": "Enable match data sharing",
-      "description": "Off by default. Turn this on to share your match data."
+      "description": "Off by default. Turn this on to share your match data.",
+      "downloadCacheNote": "This also controls sharing matches from Steam's download cache. You can change each one separately in Settings."
     },
     "consent": {
       "title": "Enable match data sharing?",

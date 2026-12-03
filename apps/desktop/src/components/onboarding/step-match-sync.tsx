@@ -2,6 +2,7 @@ import { Label } from "@deadlock-mods/ui/components/label";
 import { Switch } from "@deadlock-mods/ui/components/switch";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { useIngestToolToggle } from "@/hooks/use-ingest-tool-toggle";
 import { useMatchSync } from "@/hooks/use-match-sync";
 import { useMatchSyncToggle } from "@/hooks/use-match-sync-toggle";
 import { usePersistedStore } from "@/lib/store";
@@ -27,6 +28,21 @@ export const OnboardingStepMatchSync = ({ onComplete }: MatchSyncStepProps) => {
     onComplete();
     dismissMatchSyncPrompt();
   }, [onComplete, dismissMatchSyncPrompt]);
+
+  const { mutate: setIngestTool } = useIngestToolToggle();
+  const matchSharingEnabled = status?.enabled;
+
+  // Cache sharing follows this step's switch, so leaving it off shares nothing.
+  useEffect(() => {
+    if (matchSharingEnabled === undefined) {
+      return;
+    }
+    if (
+      usePersistedStore.getState().ingestToolEnabled !== matchSharingEnabled
+    ) {
+      setIngestTool(matchSharingEnabled);
+    }
+  }, [matchSharingEnabled, setIngestTool]);
 
   return (
     <div className='space-y-5'>
@@ -59,6 +75,9 @@ export const OnboardingStepMatchSync = ({ onComplete }: MatchSyncStepProps) => {
           onCheckedChange={handleEnableChange}
         />
       </div>
+      <p className='text-muted-foreground text-xs'>
+        {t("matchSync.enable.downloadCacheNote")}
+      </p>
     </div>
   );
 };

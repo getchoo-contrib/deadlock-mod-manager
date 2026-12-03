@@ -4,18 +4,28 @@ import logger from "@/lib/logger";
 import { usePersistedStore } from "@/lib/store";
 
 /**
- * Hook to initialize the ingest tool on app startup if enabled
+ * Hook to initialize the ingest tool on app startup if enabled. Waits for
+ * onboarding to finish so the user can decline match data sharing first.
  */
 export const useIngestToolInit = (integrationEnabled = true) => {
   const ingestToolEnabled = usePersistedStore(
     (state) => state.ingestToolEnabled,
   );
+  const hasCompletedOnboarding = usePersistedStore(
+    (state) => state.hasCompletedOnboarding,
+  );
   const hasInitialized = useRef(false);
 
   useEffect(() => {
     const initializeIngestTool = async () => {
-      if (!integrationEnabled || !ingestToolEnabled) {
-        logger.debug("Ingest tool is disabled, skipping initialization");
+      if (
+        !integrationEnabled ||
+        !ingestToolEnabled ||
+        !hasCompletedOnboarding
+      ) {
+        logger.debug(
+          "Ingest tool is disabled or onboarding is unfinished, skipping initialization",
+        );
         return;
       }
 
@@ -33,5 +43,5 @@ export const useIngestToolInit = (integrationEnabled = true) => {
     };
 
     initializeIngestTool();
-  }, [ingestToolEnabled, integrationEnabled]);
+  }, [ingestToolEnabled, integrationEnabled, hasCompletedOnboarding]);
 };
